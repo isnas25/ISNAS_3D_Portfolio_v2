@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISNAS — Hameedu Isnas Ahamed | 3D Software Engineering Portfolio</title>
+  <meta name="description" content="Official 3D Interactive Portfolio & CV of Hameedu Isnas Ahamed — BSc (Hons) Software Engineering Undergraduate at NSBM Green University (University of Plymouth)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body data-theme="obsidian">
+  <!-- Ambient WebGL 3D Neural / Geometric Space -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- 3D Portal Zoom Transition Overlay -->
+  <div id="portal-overlay" aria-hidden="true">
+    <div class="portal-tunnel">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+    </div>
+    <div class="portal-hud">
+      <span class="portal-code" id="portal-label">ISNAS // PORTAL WARP</span>
+    </div>
+  </div>
+
+  <!-- Floating Glass Top Navigation Bar -->
+  <header class="top-nav">
+    <button class="brand-logo" onclick="navigatePortal('home')" title="Back to Overview">
+      <span class="logo-pulse"></span>
+      <span class="logo-text">ISNAS</span>
+    </button>
+
+    <nav class="nav-links" id="nav-links">
+      <button class="nav-item active" data-target="home" onclick="navigatePortal('home')">Home</button>
+      <button class="nav-item" data-target="about" onclick="navigatePortal('about')">Biodata & CV</button>
+      <button class="nav-item" data-target="projects" onclick="navigatePortal('projects')">Projects</button>
+      <button class="nav-item" data-target="certificates" onclick="navigatePortal('certificates')">Certificates</button>
+      <button class="nav-item" data-target="contact" onclick="navigatePortal('contact')">Contact</button>
+    </nav>
+
+    <div class="nav-tools">
+      <button class="tool-pill primary-pill" onclick="openStudioModal()" title="Add or Edit Projects & Certificates">
+        + Update Portfolio
+      </button>
+      <button class="tool-icon" onclick="openCommandPalette()" title="Quick Command Search (Ctrl + K)">⌘K</button>
+      <button class="tool-icon" onclick="cycleTheme()" title="Switch 3D Theme">◐</button>
+      <button class="tool-icon" id="audio-toggle" onclick="toggleAudio()" title="Toggle 3D Spatial Audio">🔇</button>
+    </div>
+  </header>
+
+  <!-- Floating Direct Action Dock -->
+  <aside class="floating-dock">
+    <a href="https://wa.me/94761444674?text=Hello%20Hameedu%20Isnas%20Ahamed!%20I%20visited%20your%20portfolio%20and%20would%20like%20to%20connect." target="_blank" rel="noopener" class="dock-pill wa" title="WhatsApp: +94 76 144 4674">
+      WhatsApp
+    </a>
+    <a href="mailto:isnasahamed25@gmail.com?subject=Software%20Engineering%20Opportunity%20%E2%80%94%20Hameedu%20Isnas%20Ahamed" class="dock-pill mail" title="Email: isnasahamed25@gmail.com">
+      Email
+    </a>
+    <a href="https://www.linkedin.com/in/isnas-ahamed" target="_blank" rel="noopener" class="dock-pill li" title="LinkedIn: linkedin.com/in/isnas-ahamed">
+      LinkedIn
+    </a>
+  </aside>
+
+  <!-- Main 3D Smooth Scroll Container -->
+  <main id="viewport">
+
+    <!-- ==================== 01. HOME / HERO ==================== -->
+    <section class="page-view active" id="page-home">
+      <div class="hero-wrapper">
+        <div class="hero-left reveal-3d">
+          <div class="availability-badge">
+            <span class="dot"></span> OPEN TO SOFTWARE ENGINEERING INTERNSHIPS & COLLABORATIONS
+          </div>
+
+          <h1 class="hero-title">
+            <span class="title-small">Hello, I am</span>
+            HAMEEDU ISNAS<br />
+            <span class="accent-gradient">AHAMED</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Software Engineering Undergraduate • <strong>BSc (Hons) Software Engineering</strong> at NSBM Green University (<strong>University of Plymouth</strong>)
+          </p>
+
+          <p class="hero-summary">
+            Motivated Software Engineering undergraduate with a strong passion for web development and software architecture. Skilled in <strong>Java, Python, HTML5, CSS3, JavaScript, and Object-Oriented Programming (OOP)</strong>—building clean, responsive, and user-centered applications.
+          </p>
+
+          <div class="cta-group">
+            <button class="btn-solid" onclick="navigatePortal('projects')">
+              Explore Projects →
+            </button>
+            <button class="btn-glass" onclick="navigatePortal('certificates')">
+              View Verified Certificates
+            </button>
+            <a href="https://wa.me/94761444674?text=Hello%20Isnas!%20I%20checked%20your%20portfolio%20and%20would%20like%20to%20talk." target="_blank" rel="noopener" class="btn-wa">
+              WhatsApp Me
+            </a>
+          </div>
+
+          <div class="metrics-bar">
+            <div class="metric-item">
+              <span class="metric-val" id="stat-projects">03</span>
+              <span class="metric-lbl">Featured Projects</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-val" id="stat-certs">02</span>
+              <span class="metric-lbl">Verified Certificates</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-val">2025–Present</span>
+              <span class="metric-lbl">Plymouth BSc (Hons)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Interactive Flippable Developer Pass -->
+        <div class="hero-right reveal-3d">
+          <div class="pass-perspective">
+            <div class="dev-pass" id="dev-pass" onclick="this.classList.toggle('flipped')" title="Click or Tap to Flip 3D Card">
+              <div class="pass-face pass-front">
+                <div class="pass-glare"></div>
+                <div class="pass-head">
+                  <span class="pass-brand">ISNAS // DEV PASS</span>
+                  <span class="pass-hint">TAP TO FLIP ↻</span>
+                </div>
+
+                <div class="pass-center">
+                  <div class="monogram-ring">
+                    <span>ISNAS</span>
+                  </div>
+                  <h2>HAMEEDU ISNAS AHAMED</h2>
+                  <p class="pass-deg">BSc (Hons) Software Engineering</p>
+                  <p class="pass-uni">NSBM Green University • University of Plymouth</p>
+                </div>
+
+                <div class="pass-specs">
+                  <div>
+                    <small>CORE STACK</small>
+                    <strong>Java • Python • HTML5 • CSS3 • JS</strong>
+                  </div>
+                  <div>
+                    <small>LOCATION</small>
+                    <strong>Eravur-03A, Batticaloa, Sri Lanka</strong>
+                  </div>
+                </div>
+
+                <div class="pass-foot">
+                  <span>+94 76 144 4674</span>
+                  <span>isnasahamed25@gmail.com</span>
+                </div>
+              </div>
+
+              <div class="pass-face pass-back">
+                <div class="pass-glare"></div>
+                <div class="pass-head">
+                  <span class="pass-brand">ACADEMIC & CONTACT DOSSIER</span>
+                  <span class="pass-hint">VERIFIED CV</span>
+                </div>
+
+                <div class="pass-dossier">
+                  <div class="d-row"><span>Full Name</span><strong>Hameedu Isnas Ahamed</strong></div>
+                  <div class="d-row"><span>Role</span><strong>Software Engineering Undergraduate</strong></div>
+                  <div class="d-row"><span>University</span><strong>NSBM / University of Plymouth</strong></div>
+                  <div class="d-row"><span>LinkedIn</span><strong>linkedin.com/in/isnas-ahamed</strong></div>
+                  <div class="d-row"><span>WhatsApp</span><strong>+94 76 144 4674</strong></div>
+                  <div class="d-row"><span>Email</span><strong>isnasahamed25@gmail.com</strong></div>
+                </div>
+
+                <button class="btn-solid full-width" onclick="event.stopPropagation(); navigatePortal('about')">
+                  Open Full Biodata & CV →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Highlight Preview Strip -->
+      <div class="home-highlights reveal-3d">
+        <div class="section-heading">
+          <span class="kicker">PORTFOLIO HIGHLIGHTS</span>
+          <h2>Crafted with Precision, Depth & Smooth Motion</h2>
+        </div>
+
+        <div class="cards-grid three-cols">
+          <article class="card-3d tilt-card reveal-3d" onclick="navigatePortal('about')">
+            <div class="card-badge">01 // CV & EDUCATION</div>
+            <h3>Academic & Technical Profile</h3>
+            <p>BSc (Hons) Software Engineering undergraduate at NSBM Green University (University of Plymouth), following GCE A/L & O/L at Alighar Central College, Eravur.</p>
+            <span class="card-cta">Explore Biodata →</span>
+          </article>
+
+          <article class="card-3d tilt-card reveal-3d" onclick="navigatePortal('projects')">
+            <div class="card-badge">02 // SOFTWARE PROJECTS</div>
+            <h3>Academic & Web Applications</h3>
+            <p>Showcasing my Java OOP Student Management System, Studio Online Food Ordering Website, and Responsive Personal Portfolio.</p>
+            <span class="card-cta">Inspect Projects →</span>
+          </article>
+
+          <article class="card-3d tilt-card reveal-3d" onclick="navigatePortal('certificates')">
+            <div class="card-badge">03 // UOM CERTIFICATE & MORE</div>
+            <h3>Verified Credentials Vault</h3>
+            <p>Featuring my University of Moratuwa (CODL) Python for Beginners E-Certificate with live verification link & future upload studio.</p>
+            <span class="card-cta">View Certificates →</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02. BIODATA & COMPLETE CV ==================== -->
+    <section class="page-view" id="page-about">
+      <div class="section-heading reveal-3d">
+        <span class="kicker">CURRICULUM VITAE & BIODATA</span>
+        <h2>Hameedu Isnas Ahamed</h2>
+        <p class="lead">Software Engineering Undergraduate — BSc (Hons) Software Engineering</p>
+      </div>
+
+      <div class="cv-grid">
+        <!-- Left Column: Profile, Education & Reference -->
+        <div class="cv-col">
+          <div class="card-3d reveal-3d">
+            <div class="card-badge">PROFESSIONAL PROFILE</div>
+            <p class="profile-copy">
+              Motivated Software Engineering undergraduate pursuing a BSc (Hons) in Software Engineering with a strong passion for web development and software engineering. Skilled in Java, Python, HTML, and CSS, with hands-on experience in developing academic projects and responsive web applications. Eager to apply technical skills, learn emerging technologies, and contribute effectively as a Software Engineering Intern.
+            </p>
+          </div>
+
+          <div class="card-3d reveal-3d">
+            <div class="card-badge">EDUCATION TIMELINE</div>
+            <div class="edu-list">
+              <div class="edu-item">
+                <span class="edu-year">2025 – Present</span>
+                <h3>BSc (Hons) Software Engineering</h3>
+                <p>NSBM Green University (Awarded in partnership with <strong>University of Plymouth</strong>)</p>
+              </div>
+              <div class="edu-item">
+                <span class="edu-year">SECONDARY EDUCATION</span>
+                <h3>GCE Advanced Level (A/L)</h3>
+                <p>Alighar Central College, Eravur</p>
+              </div>
+              <div class="edu-item">
+                <span class="edu-year">ORDINARY LEVEL</span>
+                <h3>GCE Ordinary Level (O/L)</h3>
+                <p>Alighar Central College, Eravur</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-3d reveal-3d">
+            <div class="card-badge">ACADEMIC REFERENCE</div>
+            <h3>Mr. Saravanapavan Nasiketha</h3>
+            <p class="ref-role">Head / Senior Lecturer — NSBM Green University</p>
+            <div class="ref-contact">
+              <span>📞 +94 11 544 5000</span>
+              <span>✉️ <a href="mailto:naji@nsbm.ac.lk">naji@nsbm.ac.lk</a></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Personal Details, Skills & Languages -->
+        <div class="cv-col">
+          <div class="card-3d reveal-3d">
+            <div class="card-badge">PERSONAL BIODATA</div>
+            <div class="bio-list">
+              <div class="bio-item"><span>Full Name</span><strong>HAMEEDU ISNAS AHAMED</strong></div>
+              <div class="bio-item"><span>Title</span><strong>Software Engineering Undergraduate</strong></div>
+              <div class="bio-item"><span>Address</span><strong>761, Aboosalitaika Road, Eravur-03A, Batticaloa, Eastern Province</strong></div>
+              <div class="bio-item"><span>WhatsApp / Phone</span><strong><a href="https://wa.me/94761444674" target="_blank" rel="noopener">+94 76 144 4674</a></strong></div>
+              <div class="bio-item"><span>Email</span><strong><a href="mailto:isnasahamed25@gmail.com">isnasahamed25@gmail.com</a></strong></div>
+              <div class="bio-item"><span>LinkedIn</span><strong><a href="https://www.linkedin.com/in/isnas-ahamed" target="_blank" rel="noopener">linkedin.com/in/isnas-ahamed</a></strong></div>
+              <div class="bio-item"><span>Languages</span><strong>English, Tamil</strong></div>
+            </div>
+          </div>
+
+          <div class="card-3d reveal-3d">
+            <div class="card-badge">TECHNICAL & SOFT SKILLS</div>
+            <div class="skill-group">
+              <h4>Programming Languages</h4>
+              <div class="chip-row">
+                <span class="chip">Java</span>
+                <span class="chip">Python</span>
+              </div>
+            </div>
+            <div class="skill-group">
+              <h4>Web Technologies</h4>
+              <div class="chip-row">
+                <span class="chip">HTML5</span>
+                <span class="chip">CSS3</span>
+                <span class="chip">JavaScript</span>
+                <span class="chip">Responsive Layouts</span>
+              </div>
+            </div>
+            <div class="skill-group">
+              <h4>Core Concepts</h4>
+              <div class="chip-row">
+                <span class="chip">Object-Oriented Programming (OOP)</span>
+                <span class="chip">Web Development</span>
+                <span class="chip">VS Code</span>
+              </div>
+            </div>
+            <div class="skill-group">
+              <h4>Soft Skills</h4>
+              <div class="chip-row">
+                <span class="chip">Problem Solving</span>
+                <span class="chip">Teamwork</span>
+                <span class="chip">Communication</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03. PROJECTS ==================== -->
+    <section class="page-view" id="page-projects">
+      <div class="section-heading-row reveal-3d">
+        <div>
+          <span class="kicker">COMPLETED WORKS</span>
+          <h2>Projects & Applications</h2>
+          <p class="lead">Click any project card to zoom into its full 3D overview, or add your newly completed projects anytime.</p>
+        </div>
+        <button class="btn-solid" onclick="openStudioModal('project')">+ Add Completed Work</button>
+      </div>
+
+      <div class="filter-tabs reveal-3d">
+        <button class="filter-btn active" onclick="filterProjects('all', this)">All Projects</button>
+        <button class="filter-btn" onclick="filterProjects('Web', this)">Web Development</button>
+        <button class="filter-btn" onclick="filterProjects('Java', this)">Java & OOP</button>
+      </div>
+
+      <div class="cards-grid three-cols" id="projects-grid"></div>
+    </section>
+
+    <!-- ==================== 04. CERTIFICATES ==================== -->
+    <section class="page-view" id="page-certificates">
+      <div class="section-heading-row reveal-3d">
+        <div>
+          <span class="kicker">VERIFIED CREDENTIALS</span>
+          <h2>Certificates & Achievements</h2>
+          <p class="lead">Tap any certificate to inspect in high-resolution 3D holographic view or upload future certificates.</p>
+        </div>
+        <button class="btn-solid" onclick="openStudioModal('certificate')">+ Add Certificate</button>
+      </div>
+
+      <div class="cards-grid two-cols" id="certificates-grid"></div>
+    </section>
+
+    <!-- ==================== 05. CONTACT ==================== -->
+    <section class="page-view" id="page-contact">
+      <div class="section-heading reveal-3d">
+        <span class="kicker">DIRECT CONNECTION</span>
+        <h2>Get In Touch</h2>
+        <p class="lead">Reach out for Software Engineering Internships, web development projects, or academic collaborations.</p>
+      </div>
+
+      <div class="contact-cards">
+        <div class="card-3d reveal-3d">
+          <div class="card-badge wa-badge">WHATSAPP DIRECT</div>
+          <h3>+94 76 144 4674</h3>
+          <p>Click below to open WhatsApp immediately and start a conversation.</p>
+          <a href="https://wa.me/94761444674?text=Hello%20Hameedu%20Isnas%20Ahamed!%20I%20visited%20your%20portfolio%20and%20would%20like%20to%20connect." target="_blank" rel="noopener" class="btn-wa full-width">
+            Open WhatsApp Chat ↗
+          </a>
+        </div>
+
+        <div class="card-3d reveal-3d">
+          <div class="card-badge">EMAIL ADDRESS</div>
+          <h3>isnasahamed25@gmail.com</h3>
+          <p>Send internship opportunities, project inquiries, or official correspondence.</p>
+          <div class="cta-group">
+            <a href="mailto:isnasahamed25@gmail.com?subject=Internship%20/%20Project%20Inquiry%20%E2%80%94%20Hameedu%20Isnas%20Ahamed" class="btn-solid">
+              Send Email ↗
+            </a>
+            <button class="btn-glass" onclick="copyText('isnasahamed25@gmail.com', 'Email address copied!')">
+              Copy Email
+            </button>
+          </div>
+        </div>
+
+        <div class="card-3d reveal-3d">
+          <div class="card-badge">LINKEDIN & LOCATION</div>
+          <h3>linkedin.com/in/isnas-ahamed</h3>
+          <p>761, Aboosalitaika Road, Eravur-03A, Batticaloa, Eastern Province, Sri Lanka.</p>
+          <a href="https://www.linkedin.com/in/isnas-ahamed" target="_blank" rel="noopener" class="btn-glass full-width">
+            View LinkedIn Profile ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Instant Message Launcher -->
+      <div class="card-3d composer reveal-3d">
+        <div class="card-badge">INSTANT MESSAGE COMPOSER</div>
+        <h3>Send a Quick Message</h3>
+        <p class="lead">Fill in your details below and launch directly into WhatsApp or Email.</p>
+        <div class="form-row">
+          <input type="text" id="msg-name" placeholder="Your Name / Organization" />
+          <input type="text" id="msg-topic" placeholder="Subject (e.g., Software Engineering Internship)" />
+        </div>
+        <textarea id="msg-text" rows="3" placeholder="Write your message for Hameedu Isnas Ahamed..."></textarea>
+        <div class="cta-group">
+          <button class="btn-wa" onclick="launchWhatsAppMessage()">Send via WhatsApp (+94 76 144 4674) →</button>
+          <button class="btn-solid" onclick="launchEmailMessage()">Send via Email (isnasahamed25@gmail.com) →</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 3D ZOOM INSPECTOR MODAL ==================== -->
+  <div class="modal-overlay" id="inspector-modal" onclick="closeInspector(event)">
+    <div class="inspector-panel" id="inspector-panel" onclick="event.stopPropagation()">
+      <button class="close-btn" onclick="closeInspector()">✕</button>
+      <div class="foil-glow"></div>
+      <div id="inspector-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PORTFOLIO UPDATE STUDIO MODAL ==================== -->
+  <div class="modal-overlay" id="studio-modal" onclick="closeStudioModal(event)">
+    <div class="studio-panel" onclick="event.stopPropagation()">
+      <div class="studio-top">
+        <div>
+          <span class="kicker">PORTFOLIO STUDIO</span>
+          <h3>Update Completed Works & Certificates</h3>
+        </div>
+        <button class="close-btn" onclick="closeStudioModal()">✕</button>
+      </div>
+
+      <div class="studio-tabs">
+        <button class="s-tab active" id="stab-project" onclick="switchStudioTab('project')">+ Add / Edit Project</button>
+        <button class="s-tab" id="stab-certificate" onclick="switchStudioTab('certificate')">+ Add / Edit Certificate</button>
+        <button class="s-tab" id="stab-backup" onclick="switchStudioTab('backup')">Backup / Restore</button>
+      </div>
+
+      <form id="studio-form" onsubmit="saveStudioRecord(event)">
+        <input type="hidden" id="record-id" />
+        <input type="hidden" id="record-type" value="project" />
+
+        <div class="form-row">
+          <div>
+            <label id="lbl-title">Project Title *</label>
+            <input type="text" id="fld-title" required placeholder="e.g., Library Management System" />
+          </div>
+          <div>
+            <label id="lbl-issuer">Category / Issuing Organization *</label>
+            <input type="text" id="fld-issuer" required placeholder="e.g., Web Development / University of Moratuwa" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label id="lbl-date">Date / Year *</label>
+            <input type="text" id="fld-date" required placeholder="e.g., December 2026" />
+          </div>
+          <div>
+            <label id="lbl-meta">Technologies / Verification Code</label>
+            <input type="text" id="fld-meta" placeholder="e.g., Java, OOP or Verification Code" />
+          </div>
+        </div>
+
+        <div>
+          <label>Description & Key Highlights *</label>
+          <textarea id="fld-desc" rows="3" required placeholder="Describe the features, technologies used, or achievement details..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Verification / GitHub / Live URL (Optional)</label>
+            <input type="url" id="fld-url" placeholder="https://..." />
+          </div>
+          <div>
+            <label>Upload Certificate or Screenshot Image (Optional)</label>
+            <input type="file" id="fld-file" accept="image/*" onchange="processImageUpload(event)" />
+          </div>
+        </div>
+        <input type="hidden" id="fld-image" />
+
+        <div class="cta-group" style="margin-top: 10px;">
+          <button type="submit" class="btn-solid">Save & Publish to Portfolio ✓</button>
+          <button type="button" class="btn-glass" onclick="resetStudioForm()">Reset</button>
+        </div>
+      </form>
+
+      <div id="backup-pane" style="display:none;">
+        <p class="lead" style="margin-bottom: 16px;">Export your updated projects and certificates as a JSON file so you can restore or transfer them anytime.</p>
+        <div class="cta-group">
+          <button class="btn-solid" onclick="downloadBackupJSON()">⬇ Download Portfolio JSON</button>
+          <label class="btn-glass" style="cursor:pointer;">
+            ⬆ Restore from JSON
+            <input type="file" accept=".json" onchange="restoreBackupJSON(event)" hidden />
+          </label>
+          <button class="btn-danger" onclick="restoreDefaultRecords()">Reset Default CV Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CTRL+K COMMAND PALETTE ==================== -->
+  <div class="modal-overlay" id="cmd-modal" onclick="closeCommandPalette(event)">
+    <div class="cmd-panel" onclick="event.stopPropagation()">
+      <input type="text" id="cmd-search" placeholder="Search sections, certificates, WhatsApp, or add new work..." oninput="renderCommandList(this.value)" />
+      <div class="cmd-results" id="cmd-results"></div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toast-msg"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
