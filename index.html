@@ -43,9 +43,6 @@
     </nav>
 
     <div class="nav-tools">
-      <button class="tool-pill primary-pill" onclick="openStudioModal()" title="Add or Edit Projects & Certificates">
-        + Update Portfolio
-      </button>
       <button class="tool-icon" onclick="openCommandPalette()" title="Quick Command Search (Ctrl + K)">⌘K</button>
       <button class="tool-icon" onclick="cycleTheme()" title="Switch 3D Theme">◐</button>
       <button class="tool-icon" id="audio-toggle" onclick="toggleAudio()" title="Toggle 3D Spatial Audio">🔇</button>
@@ -322,9 +319,8 @@
         <div>
           <span class="kicker">COMPLETED WORKS</span>
           <h2>Projects & Applications</h2>
-          <p class="lead">Click any project card to zoom into its full 3D overview, or add your newly completed projects anytime.</p>
+          <p class="lead">Click any project card to zoom into its full 3D overview.</p>
         </div>
-        <button class="btn-solid" onclick="openStudioModal('project')">+ Add Completed Work</button>
       </div>
 
       <div class="filter-tabs reveal-3d">
@@ -342,9 +338,8 @@
         <div>
           <span class="kicker">VERIFIED CREDENTIALS</span>
           <h2>Certificates & Achievements</h2>
-          <p class="lead">Tap any certificate to inspect in high-resolution 3D holographic view or upload future certificates.</p>
+          <p class="lead">Tap any certificate to inspect it in the high-resolution 3D view.</p>
         </div>
-        <button class="btn-solid" onclick="openStudioModal('certificate')">+ Add Certificate</button>
       </div>
 
       <div class="cards-grid two-cols" id="certificates-grid"></div>
@@ -420,90 +415,10 @@
     </div>
   </div>
 
-  <!-- ==================== PORTFOLIO UPDATE STUDIO MODAL ==================== -->
-  <div class="modal-overlay" id="studio-modal" onclick="closeStudioModal(event)">
-    <div class="studio-panel" onclick="event.stopPropagation()">
-      <div class="studio-top">
-        <div>
-          <span class="kicker">PORTFOLIO STUDIO</span>
-          <h3>Update Completed Works & Certificates</h3>
-        </div>
-        <button class="close-btn" onclick="closeStudioModal()">✕</button>
-      </div>
-
-      <div class="studio-tabs">
-        <button class="s-tab active" id="stab-project" onclick="switchStudioTab('project')">+ Add / Edit Project</button>
-        <button class="s-tab" id="stab-certificate" onclick="switchStudioTab('certificate')">+ Add / Edit Certificate</button>
-        <button class="s-tab" id="stab-backup" onclick="switchStudioTab('backup')">Backup / Restore</button>
-      </div>
-
-      <form id="studio-form" onsubmit="saveStudioRecord(event)">
-        <input type="hidden" id="record-id" />
-        <input type="hidden" id="record-type" value="project" />
-
-        <div class="form-row">
-          <div>
-            <label id="lbl-title">Project Title *</label>
-            <input type="text" id="fld-title" required placeholder="e.g., Library Management System" />
-          </div>
-          <div>
-            <label id="lbl-issuer">Category / Issuing Organization *</label>
-            <input type="text" id="fld-issuer" required placeholder="e.g., Web Development / University of Moratuwa" />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div>
-            <label id="lbl-date">Date / Year *</label>
-            <input type="text" id="fld-date" required placeholder="e.g., December 2026" />
-          </div>
-          <div>
-            <label id="lbl-meta">Technologies / Verification Code</label>
-            <input type="text" id="fld-meta" placeholder="e.g., Java, OOP or Verification Code" />
-          </div>
-        </div>
-
-        <div>
-          <label>Description & Key Highlights *</label>
-          <textarea id="fld-desc" rows="3" required placeholder="Describe the features, technologies used, or achievement details..."></textarea>
-        </div>
-
-        <div class="form-row">
-          <div>
-            <label>Verification / GitHub / Live URL (Optional)</label>
-            <input type="url" id="fld-url" placeholder="https://..." />
-          </div>
-          <div>
-            <label>Upload Certificate or Screenshot Image (Optional)</label>
-            <input type="file" id="fld-file" accept="image/*" onchange="processImageUpload(event)" />
-          </div>
-        </div>
-        <input type="hidden" id="fld-image" />
-
-        <div class="cta-group" style="margin-top: 10px;">
-          <button type="submit" class="btn-solid">Save & Publish to Portfolio ✓</button>
-          <button type="button" class="btn-glass" onclick="resetStudioForm()">Reset</button>
-        </div>
-      </form>
-
-      <div id="backup-pane" style="display:none;">
-        <p class="lead" style="margin-bottom: 16px;">Export your updated projects and certificates as a JSON file so you can restore or transfer them anytime.</p>
-        <div class="cta-group">
-          <button class="btn-solid" onclick="downloadBackupJSON()">⬇ Download Portfolio JSON</button>
-          <label class="btn-glass" style="cursor:pointer;">
-            ⬆ Restore from JSON
-            <input type="file" accept=".json" onchange="restoreBackupJSON(event)" hidden />
-          </label>
-          <button class="btn-danger" onclick="restoreDefaultRecords()">Reset Default CV Data</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== CTRL+K COMMAND PALETTE ==================== -->
   <div class="modal-overlay" id="cmd-modal" onclick="closeCommandPalette(event)">
     <div class="cmd-panel" onclick="event.stopPropagation()">
-      <input type="text" id="cmd-search" placeholder="Search sections, certificates, WhatsApp, or add new work..." oninput="renderCommandList(this.value)" />
+      <input type="text" id="cmd-search" placeholder="Search sections, certificates, WhatsApp, or email..." oninput="renderCommandList(this.value)" />
       <div class="cmd-results" id="cmd-results"></div>
     </div>
   </div>

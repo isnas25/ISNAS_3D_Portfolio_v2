@@ -1,8 +1,6 @@
 /* ==========================================================================
-   ISNAS — HAMEEDU ISNAS AHAMED | 3D SPATIAL ENGINE & PORTFOLIO CMS
+   ISNAS — HAMEEDU ISNAS AHAMED | 3D SPATIAL ENGINE & PORTFOLIO
    ========================================================================== */
-
-const STORAGE_KEY = 'isnas_cv_portfolio_v2';
 
 const DEFAULT_RECORDS = {
   projects: [
@@ -46,7 +44,7 @@ const DEFAULT_RECORDS = {
       meta: 'Verification Code: 1bZQ2IKV9Y',
       desc: 'Conducted by the Department of Computer Science & Engineering, Faculty of Engineering, University of Moratuwa. Issued to Hameedu Isnas Ahamed (Version 1.0).',
       url: 'https://open.uom.lk/verify',
-      image: 'assets/uom-python-certificate.jpg'
+      image: 'assets/moratuwa-python-certificate.jpg'
     },
     {
       id: 'cert_plymouth_bsc',
@@ -61,30 +59,12 @@ const DEFAULT_RECORDS = {
   ]
 };
 
-let store = loadStore();
+// Public portfolio data is read-only; only the repository owner can publish updates.
+const store = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
 let currentView = 'home';
 let currentProjectFilter = 'all';
 let audioOn = false;
 let audioContext = null;
-
-function loadStore() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
-  } catch (err) {
-    console.warn('Local storage unavailable:', err);
-  }
-  return JSON.parse(JSON.stringify(DEFAULT_RECORDS));
-}
-
-function saveStore() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-  } catch (err) {
-    showToast('Storage limit reached! Export JSON backup or use smaller images.');
-  }
-  refreshStats();
-}
 
 function refreshStats() {
   const pEl = document.getElementById('stat-projects');
@@ -251,10 +231,24 @@ function navigatePortal(target) {
    ========================================================================== */
 function revealOnScroll() {
   const items = document.querySelectorAll('.page-view.active .reveal-3d');
-  const limit = window.innerHeight * 0.93;
   items.forEach((el, idx) => {
-    if (el.getBoundingClientRect().top < limit) {
-      setTimeout(() => el.classList.add('in-view'), idx * 50);
+    const rect = el.getBoundingClientRect();
+    const isVisible = rect.top < window.innerHeight * 0.93 && rect.bottom > window.innerHeight * 0.07;
+
+    if (isVisible) {
+      if (!el.classList.contains('in-view') && !el.revealTimer) {
+        el.revealTimer = setTimeout(() => {
+          el.revealTimer = null;
+          const currentRect = el.getBoundingClientRect();
+          if (el.isConnected && currentRect.top < window.innerHeight * 0.93 && currentRect.bottom > window.innerHeight * 0.07) {
+            el.classList.add('in-view');
+          }
+        }, idx * 50);
+      }
+    } else {
+      clearTimeout(el.revealTimer);
+      el.revealTimer = null;
+      el.classList.remove('in-view');
     }
   });
 }
@@ -287,7 +281,7 @@ function renderProjects() {
     : store.projects.filter((p) => (p.issuer + ' ' + p.meta).toLowerCase().includes(currentProjectFilter.toLowerCase()));
 
   grid.innerHTML = list.map((p) => `
-    <article class="card-3d tilt-card reveal-3d in-view" onclick="openInspector('project', '${p.id}')">
+    <article class="card-3d tilt-card reveal-3d" onclick="openInspector('project', '${p.id}')">
       ${p.image ? `<img src="${p.image}" alt="${escapeHtml(p.title)}" class="cert-preview-img" />` : ''}
       <div class="card-meta-bar">
         <span>${escapeHtml(p.issuer)}</span>
@@ -298,15 +292,12 @@ function renderProjects() {
       ${p.meta ? `<div class="chip-row" style="margin-top:12px;"><span class="chip">${escapeHtml(p.meta)}</span></div>` : ''}
       <div class="card-footer-actions" onclick="event.stopPropagation()">
         <button class="sm-btn" onclick="openInspector('project', '${p.id}')">3D Zoom View ↗</button>
-        <div>
-          <button class="sm-btn" onclick="editRecord('project', '${p.id}')">Edit</button>
-          <button class="sm-btn" onclick="deleteRecord('project', '${p.id}')">Delete</button>
-        </div>
       </div>
     </article>
   `).join('');
 
   bindCardTilts();
+  revealOnScroll();
 }
 
 function filterProjects(tag, btn) {
@@ -321,7 +312,7 @@ function renderCertificates() {
   if (!grid) return;
 
   grid.innerHTML = store.certificates.map((c) => `
-    <article class="card-3d tilt-card reveal-3d in-view" onclick="openInspector('certificate', '${c.id}')">
+    <article class="card-3d tilt-card reveal-3d" onclick="openInspector('certificate', '${c.id}')">
       ${c.image ? `<img src="${c.image}" alt="${escapeHtml(c.title)}" class="cert-preview-img" />` : ''}
       <div class="card-meta-bar">
         <span>VERIFIED CREDENTIAL</span>
@@ -333,15 +324,12 @@ function renderCertificates() {
       ${c.meta ? `<div class="chip-row" style="margin-top:12px;"><span class="chip">${escapeHtml(c.meta)}</span></div>` : ''}
       <div class="card-footer-actions" onclick="event.stopPropagation()">
         <button class="sm-btn" onclick="openInspector('certificate', '${c.id}')">Inspect Certificate ↗</button>
-        <div>
-          <button class="sm-btn" onclick="editRecord('certificate', '${c.id}')">Edit</button>
-          <button class="sm-btn" onclick="deleteRecord('certificate', '${c.id}')">Delete</button>
-        </div>
       </div>
     </article>
   `).join('');
 
   bindCardTilts();
+  revealOnScroll();
 }
 
 /* ==========================================================================
@@ -387,180 +375,6 @@ function closeInspector(e) {
   if (!e || e.target.id === 'inspector-modal') {
     document.getElementById('inspector-modal').classList.remove('open');
   }
-}
-
-/* ==========================================================================
-   6. STUDIO CMS (ADD / EDIT / DELETE / IMAGE UPLOAD / JSON BACKUP)
-   ========================================================================== */
-function openStudioModal(tab = 'project') {
-  document.getElementById('studio-modal').classList.add('open');
-  switchStudioTab(tab);
-}
-
-function closeStudioModal(e) {
-  if (!e || e.target.id === 'studio-modal') {
-    document.getElementById('studio-modal').classList.remove('open');
-    resetStudioForm();
-  }
-}
-
-function switchStudioTab(tab) {
-  document.querySelectorAll('.s-tab').forEach((t) => t.classList.remove('active'));
-  document.getElementById(`stab-${tab}`).classList.add('active');
-
-  const form = document.getElementById('studio-form');
-  const backup = document.getElementById('backup-pane');
-
-  if (tab === 'backup') {
-    form.style.display = 'none';
-    backup.style.display = 'block';
-    return;
-  }
-
-  form.style.display = 'block';
-  backup.style.display = 'none';
-  document.getElementById('record-type').value = tab;
-
-  if (tab === 'project') {
-    document.getElementById('lbl-title').textContent = 'Project Title *';
-    document.getElementById('lbl-issuer').textContent = 'Category (e.g., Web Development, Java & OOP) *';
-    document.getElementById('lbl-meta').textContent = 'Technologies Used';
-  } else {
-    document.getElementById('lbl-title').textContent = 'Certificate Title *';
-    document.getElementById('lbl-issuer').textContent = 'Issuing University / Organization *';
-    document.getElementById('lbl-meta').textContent = 'Verification Code / Credential ID';
-  }
-}
-
-function processImageUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const maxWidth = 1000;
-      const scale = Math.min(1, maxWidth / img.width);
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      document.getElementById('fld-image').value = canvas.toDataURL('image/jpeg', 0.85);
-      showToast('Image uploaded & optimized!');
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function saveStudioRecord(e) {
-  e.preventDefault();
-  const type = document.getElementById('record-type').value;
-  const id = document.getElementById('record-id').value;
-
-  const item = {
-    id: id || `${type}_${Date.now()}`,
-    title: document.getElementById('fld-title').value.trim(),
-    issuer: document.getElementById('fld-issuer').value.trim(),
-    date: document.getElementById('fld-date').value.trim(),
-    meta: document.getElementById('fld-meta').value.trim(),
-    desc: document.getElementById('fld-desc').value.trim(),
-    url: document.getElementById('fld-url').value.trim(),
-    image: document.getElementById('fld-image').value
-  };
-
-  const targetArr = type === 'project' ? store.projects : store.certificates;
-  const index = targetArr.findIndex((x) => x.id === id);
-
-  if (index >= 0) {
-    if (!item.image) item.image = targetArr[index].image;
-    targetArr[index] = item;
-    showToast(`${type === 'project' ? 'Project' : 'Certificate'} updated!`);
-  } else {
-    targetArr.unshift(item);
-    showToast(`New ${type === 'project' ? 'project' : 'certificate'} added!`);
-  }
-
-  saveStore();
-  renderProjects();
-  renderCertificates();
-  closeStudioModal();
-  navigatePortal(type === 'project' ? 'projects' : 'certificates');
-}
-
-function editRecord(type, id) {
-  const arr = type === 'project' ? store.projects : store.certificates;
-  const item = arr.find((x) => x.id === id);
-  if (!item) return;
-
-  openStudioModal(type);
-  document.getElementById('record-id').value = item.id;
-  document.getElementById('fld-title').value = item.title;
-  document.getElementById('fld-issuer').value = item.issuer;
-  document.getElementById('fld-date').value = item.date;
-  document.getElementById('fld-meta').value = item.meta || '';
-  document.getElementById('fld-desc').value = item.desc;
-  document.getElementById('fld-url').value = item.url || '';
-  document.getElementById('fld-image').value = item.image || '';
-}
-
-function deleteRecord(type, id) {
-  if (!confirm('Delete this entry from your portfolio?')) return;
-  if (type === 'project') {
-    store.projects = store.projects.filter((x) => x.id !== id);
-  } else {
-    store.certificates = store.certificates.filter((x) => x.id !== id);
-  }
-  saveStore();
-  renderProjects();
-  renderCertificates();
-  showToast('Entry removed.');
-}
-
-function resetStudioForm() {
-  document.getElementById('studio-form').reset();
-  document.getElementById('record-id').value = '';
-  document.getElementById('fld-image').value = '';
-}
-
-function downloadBackupJSON() {
-  const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'ISNAS_Portfolio_Backup.json';
-  a.click();
-  showToast('JSON backup downloaded!');
-}
-
-function restoreBackupJSON(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (data.projects && data.certificates) {
-        store = data;
-        saveStore();
-        renderProjects();
-        renderCertificates();
-        showToast('Portfolio restored from JSON!');
-        closeStudioModal();
-      }
-    } catch {
-      showToast('Invalid JSON file.');
-    }
-  };
-  reader.readAsText(file);
-}
-
-function restoreDefaultRecords() {
-  if (!confirm('Restore original CV projects & certificates?')) return;
-  store = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
-  saveStore();
-  renderProjects();
-  renderCertificates();
-  showToast('Restored default CV data.');
 }
 
 /* ==========================================================================
@@ -632,8 +446,6 @@ const CMD_LIST = [
   { name: 'Navigate → Completed Projects', tag: 'Portal', fn: () => navigatePortal('projects') },
   { name: 'Navigate → Verified Certificates (UoM Python)', tag: 'Portal', fn: () => navigatePortal('certificates') },
   { name: 'Navigate → Direct Contact', tag: 'Portal', fn: () => navigatePortal('contact') },
-  { name: '+ Add New Completed Project', tag: 'Studio', fn: () => openStudioModal('project') },
-  { name: '+ Add New Certificate', tag: 'Studio', fn: () => openStudioModal('certificate') },
   { name: 'Open WhatsApp (+94 76 144 4674)', tag: 'Chat', fn: () => window.open('https://wa.me/94761444674', '_blank') },
   { name: 'Send Email (isnasahamed25@gmail.com)', tag: 'Mail', fn: () => (window.location.href = 'mailto:isnasahamed25@gmail.com') },
   { name: 'Open LinkedIn (linkedin.com/in/isnas-ahamed)', tag: 'Social', fn: () => window.open('https://www.linkedin.com/in/isnas-ahamed', '_blank') },
@@ -677,7 +489,6 @@ window.addEventListener('keydown', (e) => {
     openCommandPalette();
   } else if (e.key === 'Escape') {
     closeInspector();
-    closeStudioModal();
     closeCommandPalette();
   }
 });
