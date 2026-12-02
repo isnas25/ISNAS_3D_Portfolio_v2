@@ -11,7 +11,7 @@ const DEFAULT_RECORDS = {
       date: '2025 – 2026',
       meta: 'HTML5, CSS3, VS Code',
       desc: 'Developed a responsive personal portfolio website using HTML5 and CSS3 with a clean user interface and modern responsive layouts across desktop and mobile screens.',
-      url: 'https://www.linkedin.com/in/isnas-ahamed',
+      url: 'https://www.linkedin.com/in/isnas-ahamed-30365a366/',
       image: ''
     },
     {
@@ -53,7 +53,7 @@ const DEFAULT_RECORDS = {
       date: '2025 – Present',
       meta: 'Software Engineering Honours',
       desc: 'Pursuing BSc (Hons) in Software Engineering with focus on Java, Python, Web Development, and Object-Oriented Programming.',
-      url: 'https://www.linkedin.com/in/isnas-ahamed',
+      url: 'https://www.linkedin.com/in/isnas-ahamed-30365a366/',
       image: ''
     }
   ]
@@ -448,7 +448,7 @@ const CMD_LIST = [
   { name: 'Navigate → Direct Contact', tag: 'Portal', fn: () => navigatePortal('contact') },
   { name: 'Open WhatsApp (+94 76 144 4674)', tag: 'Chat', fn: () => window.open('https://wa.me/94761444674', '_blank') },
   { name: 'Send Email (isnasahamed25@gmail.com)', tag: 'Mail', fn: () => (window.location.href = 'mailto:isnasahamed25@gmail.com') },
-  { name: 'Open LinkedIn (linkedin.com/in/isnas-ahamed)', tag: 'Social', fn: () => window.open('https://www.linkedin.com/in/isnas-ahamed', '_blank') },
+  { name: 'Open LinkedIn (linkedin.com/in/isnas-ahamed-30365a366)', tag: 'Social', fn: () => window.open('https://www.linkedin.com/in/isnas-ahamed-30365a366/', '_blank') },
   { name: 'Switch 3D Color Theme', tag: 'Theme', fn: () => cycleTheme() }
 ];
 
